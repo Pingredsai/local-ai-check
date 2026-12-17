@@ -3,8 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>LocalDeploy 本地 AI 硬件体检与模型选型计算器 | 码人百晓生</title>
+  <title>LocalDeploy 本地 AI 硬件体检台 | 码人百晓生</title>
   <meta name="description" content="3 秒测出你的 Windows 电脑或 Mac 能不能跑 Qwen4-35B-A3B，给出防爆显存参数、免 Docker 离线查合同建议与实测速度参考。" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;600;700;900&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
@@ -12,7 +15,7 @@
     <div class="header-inner">
       <div class="brand">
         <span class="brand-mark">LocalDeploy</span>
-        <span class="brand-sub">本地 AI 硬件体检与选型计算器 · 码人百晓生</span>
+        <span class="brand-sub">本地 AI 硬件体检台 · 码人百晓生</span>
       </div>
       <nav class="site-nav" aria-label="页面导航">
         <a href="#calculator">硬件测算</a>
@@ -25,15 +28,16 @@
   <main class="container">
     <section class="tool-intro" id="calculator">
       <h1>先测硬件再下模型，省得白折腾几十个 G</h1>
-      <p>选一下你手头的显卡、内存和用途，实时算出能不能跑刚开源的 Qwen4-35B-A3B、最稳该装哪档量化模型，以及不爆显存的上下文设置。</p>
+      <p>选一下手头的显卡、内存和用途，实时算出能不能跑刚开源的 Qwen4-35B-A3B、最稳该装哪档量化模型，以及防爆显存参数。</p>
     </section>
 
     <section class="workbench" aria-label="本地 AI 硬件体检工作台">
-      <div class="panel">
-        <h2 class="panel-heading">输入你的设备与用途</h2>
-
-        <div class="field-group">
-          <span class="field-label">设备类型</span>
+      <div class="controls-pane">
+        <div class="control-block">
+          <div class="block-head">
+            <span class="block-label">设备类型</span>
+            <span class="block-note" id="platformNote">桌面环境预留约 1GB 显存</span>
+          </div>
           <div class="segmented" role="radiogroup" aria-label="设备类型">
             <label><input type="radio" name="platform" value="win-gpu" checked />Windows 独显</label>
             <label><input type="radio" name="platform" value="win-cpu" />核显办公本</label>
@@ -42,133 +46,132 @@
           </div>
         </div>
 
-        <div class="field-group">
-          <label class="field-label" for="hwPreset" id="hwPresetLabel">显卡型号与显存</label>
-          <div class="select-grid single">
-            <select id="hwPreset"></select>
+        <div class="control-block">
+          <div class="block-head">
+            <span class="block-label" id="hwGridLabel">显卡与显存规格</span>
+            <span class="block-note">点击即实时重算</span>
           </div>
-          <p class="field-hint" id="hwHint">Windows 桌面环境本身会吃掉约 1GB 显存，测算已自动扣除安全余量。</p>
+          <div class="hw-grid" id="hwGrid" role="radiogroup" aria-label="硬件规格"></div>
         </div>
 
-        <div class="field-group" id="extraSpecGroup">
-          <span class="field-label">内存与磁盘余量</span>
-          <div class="select-grid">
+        <div class="control-block" id="extraSpecBlock">
+          <div class="dual-inline">
             <div>
-              <label class="sub-label" for="sysRam">系统内存</label>
-              <select id="sysRam">
-                <option value="8">8 GB</option>
-                <option value="16" selected>16 GB</option>
-                <option value="32">32 GB</option>
-                <option value="64">64 GB 及以上</option>
-              </select>
+              <div class="block-head">
+                <span class="block-label">系统内存</span>
+              </div>
+              <div class="mini-seg" role="radiogroup" aria-label="系统内存">
+                <label><input type="radio" name="sysram" value="16" checked />16 GB</label>
+                <label><input type="radio" name="sysram" value="32" />32 GB</label>
+                <label><input type="radio" name="sysram" value="64" />64 GB+</label>
+              </div>
             </div>
             <div>
-              <label class="sub-label" for="diskFree">可用硬盘空间（建议 D 盘）</label>
-              <select id="diskFree">
-                <option value="15">不足 20 GB</option>
-                <option value="50" selected>20 GB 到 80 GB</option>
-                <option value="150">80 GB 以上</option>
-              </select>
+              <div class="block-head">
+                <span class="block-label">D 盘可用空间</span>
+              </div>
+              <div class="mini-seg" role="radiogroup" aria-label="磁盘空间">
+                <label><input type="radio" name="diskfree" value="15" />&lt; 20 G</label>
+                <label><input type="radio" name="diskfree" value="50" checked />20–80 G</label>
+                <label><input type="radio" name="diskfree" value="150" />80 G+</label>
+              </div>
             </div>
           </div>
         </div>
 
-        <div class="field-group">
-          <span class="field-label">你最想拿本地 AI 干什么？</span>
-          <div class="radio-list" role="radiogroup" aria-label="核心使用场景">
-            <label class="radio-row">
+        <div class="control-block">
+          <div class="block-head">
+            <span class="block-label">核心用途</span>
+            <span class="block-note">不同场景对应不同防坑建议</span>
+          </div>
+          <div class="usecase-list" role="radiogroup" aria-label="核心使用场景">
+            <label class="usecase-row">
               <input type="radio" name="usecase" value="contract" checked />
-              <span>
-                <span class="radio-title">查公司合同、制度或技术手册</span>
-                <span class="radio-desc">数据绝不能出内网，要求回答准确且能核对原文出处</span>
-              </span>
+              <span class="usecase-title">查公司合同与制度手册</span>
+              <span class="usecase-sub">断网不出内网 · 查原件</span>
             </label>
-            <label class="radio-row">
+            <label class="usecase-row">
               <input type="radio" name="usecase" value="quote" />
-              <span>
-                <span class="radio-title">整理客户群杂乱报价单与表格</span>
-                <span class="radio-desc">把零散文字按固定字段抽成表格，减少人工复制出错</span>
-              </span>
+              <span class="usecase-title">整理客户群杂乱报价单</span>
+              <span class="usecase-sub">抽取固定字段入表</span>
             </label>
-            <label class="radio-row">
+            <label class="usecase-row">
               <input type="radio" name="usecase" value="qwen4" />
-              <span>
-                <span class="radio-title">体验刚开源的 Qwen4-35B-A3B</span>
-                <span class="radio-desc">实测 MoE 多模态、长上下文与 Agent 编程能力</span>
-              </span>
+              <span class="usecase-title">尝鲜刚开源的 Qwen4-35B-A3B</span>
+              <span class="usecase-sub">实测 MoE 多模态与长文本</span>
             </label>
-            <label class="radio-row">
+            <label class="usecase-row">
               <input type="radio" name="usecase" value="coding" />
-              <span>
-                <span class="radio-title">本地写代码、改公式与日常问答</span>
-                <span class="radio-desc">追求吐字流畅、不卡微信与浏览器等日常软件</span>
-              </span>
+              <span class="usecase-title">本地写代码与日常办公问答</span>
+              <span class="usecase-sub">流畅不卡日常软件</span>
             </label>
           </div>
         </div>
       </div>
 
-      <div class="panel" aria-live="polite">
-        <h2 class="panel-heading">实测体检结论与防踩坑参数</h2>
+      <div class="readout-pane" aria-live="polite">
+        <div>
+          <div class="readout-top">
+            <div class="verdict-row">
+              <span class="verdict-state" id="verdictState">稳跑推荐</span>
+              <span class="verdict-hw" id="verdictHw">8G 独显 · 16G 内存</span>
+            </div>
+            <div class="hero-metric-wrap">
+              <h2 class="hero-model" id="recModel">Qwen3-8B (Q4_K_M)</h2>
+              <div class="hero-speed">
+                <span class="hero-speed-num" id="recSpeedNum">28–42</span>
+                <span class="hero-speed-unit">字/秒 实测参考</span>
+              </div>
+            </div>
+            <p class="verdict-summary" id="verdictSummary"></p>
+          </div>
 
-        <div class="verdict-banner" id="verdictBanner">
-          <h3 class="verdict-title" id="verdictTitle">计算中</h3>
-          <p class="verdict-summary" id="verdictSummary"></p>
+          <div class="gauge-block">
+            <div class="gauge-head">
+              <span class="gauge-label">显存 / 统一内存水位</span>
+              <span class="gauge-val" id="meterText"></span>
+            </div>
+            <div class="tick-bar" id="tickBar" aria-hidden="true"></div>
+            <div class="gauge-foot">
+              <span id="meterLeft"></span>
+              <span>Qwen4-35B IQ3 门槛：约 20 GB</span>
+            </div>
+          </div>
+
+          <dl class="param-strip">
+            <div class="param-item">
+              <dt>上下文长度安全锁</dt>
+              <dd id="recCtx"></dd>
+            </div>
+            <div class="param-item">
+              <dt>预计占用磁盘体积</dt>
+              <dd id="recDisk"></dd>
+            </div>
+          </dl>
+
+          <div class="qwen4-readout">
+            <h3>Qwen4-35B-A3B 专项判定</h3>
+            <p id="qwen4Verdict"></p>
+          </div>
+
+          <div class="tips-readout">
+            <h3>这台机器的避坑要点</h3>
+            <ul class="tips-list" id="tipsList"></ul>
+          </div>
         </div>
 
-        <div class="meter-block">
-          <div class="meter-head">
-            <span class="meter-label">推荐主力模型占用的显存或内存水位</span>
-            <span class="meter-value" id="meterText"></span>
-          </div>
-          <div class="meter-track">
-            <div class="meter-fill" id="meterFill" style="width: 60%"></div>
-          </div>
-          <div class="meter-legend">
-            <span id="meterLeft"></span>
-            <span id="meterRight"></span>
-          </div>
-        </div>
-
-        <dl class="spec-grid">
-          <div class="spec-item">
-            <dt>首选最稳模型</dt>
-            <dd class="strong-accent" id="recModel"></dd>
-          </div>
-          <div class="spec-item">
-            <dt>实测吐字速度参考</dt>
-            <dd id="recSpeed"></dd>
-          </div>
-          <div class="spec-item">
-            <dt>上下文长度安全锁</dt>
-            <dd id="recCtx"></dd>
-          </div>
-          <div class="spec-item">
-            <dt>预计占用磁盘体积</dt>
-            <dd id="recDisk"></dd>
-          </div>
-        </dl>
-
-        <div class="qwen4-box">
-          <h3>Qwen4-35B-A3B 专项判定</h3>
-          <p id="qwen4Verdict"></p>
-        </div>
-
-        <div class="tips-box">
-          <h3>针对你这台机器的避坑要点</h3>
-          <ul class="tips-list" id="tipsList"></ul>
-        </div>
-
-        <div class="action-row">
+        <div class="action-bar">
           <button type="button" class="primary-btn" id="copyReportBtn">复制我的硬件体检报告</button>
-          <span class="copy-feedback" id="copyFeedback">可直接发给老板看预算，或发公众号「码人百晓生」免费复核</span>
+          <span class="copy-feedback" id="copyFeedback">发公众号「码人百晓生」免费复核</span>
         </div>
       </div>
     </section>
 
     <section class="section" id="matrix">
-      <h2>常见电脑实测速查对照表</h2>
-      <p class="section-desc">点击表格任意一行，可直接把对应配置载入上方计算器查看详细参数与避坑清单。</p>
+      <div class="section-head">
+        <h2>常见电脑实测速查对照表</h2>
+        <p class="section-desc">点击任意一行，直接把该配置载入上方体检台查看详细显存水位、上下文安全锁与避坑清单。</p>
+      </div>
       <div class="table-wrap">
         <table>
           <thead>
@@ -176,7 +179,7 @@
               <th>电脑配置档位</th>
               <th>最稳主力模型</th>
               <th>实测速度</th>
-              <th>能不能跑 Qwen4-35B-A3B</th>
+              <th>Qwen4-35B-A3B 实测</th>
               <th>最适合干什么</th>
             </tr>
           </thead>
@@ -184,42 +187,42 @@
             <tr data-platform="win-cpu" data-preset="cpu-16" data-ram="16">
               <td><strong>16G 无独显办公本</strong></td>
               <td>Qwen2.5-3B / Qwen3-4B (Q4)</td>
-              <td>10 到 16 字/秒</td>
-              <td class="status-no">不建议，会严重卡死</td>
+              <td>10–16 字/秒</td>
+              <td class="status-no">劝退，严重卡死</td>
               <td>断网查合同原件、翻员工手册、抽报价字段</td>
             </tr>
             <tr data-platform="win-gpu" data-preset="vram-8" data-ram="16">
               <td><strong>8G 独显（4060 / 3060）</strong></td>
               <td>Qwen3-8B / DS-R1-8B (Q4)</td>
-              <td>28 到 42 字/秒</td>
-              <td class="status-no">爆显存卸载，仅 2 到 3 字/秒</td>
+              <td>28–42 字/秒</td>
+              <td class="status-no">爆显存卸载，仅 2–3 字/秒</td>
               <td>上下文锁 8K，个人与小团队查文档主力</td>
             </tr>
             <tr data-platform="win-gpu" data-preset="vram-12" data-ram="32">
               <td><strong>12G 独显（3060 / 4070）</strong></td>
               <td>Qwen3-8B Q6 / 14B Q4</td>
-              <td>26 到 45 字/秒</td>
-              <td class="status-no">显存不足，长文本首字极慢</td>
+              <td>26–45 字/秒</td>
+              <td class="status-no">显存不足，首字极慢</td>
               <td>复杂条款核对、写脚本与表格整理</td>
             </tr>
             <tr data-platform="win-gpu" data-preset="vram-16" data-ram="32">
               <td><strong>16G 独显（4060Ti / 5070Ti）</strong></td>
               <td>Qwen3-14B / 27B Q4</td>
-              <td>28 到 50 字/秒</td>
-              <td class="status-warn">勉强卸载可跑，长文档首字偏慢</td>
+              <td>28–50 字/秒</td>
+              <td class="status-warn">勉强卸载可跑，长文档偏慢</td>
               <td>长合同多条款对比、批量单据清洗</td>
             </tr>
             <tr data-platform="win-gpu" data-preset="vram-24" data-ram="32">
               <td><strong>24G 独显（3090 / 4090）</strong></td>
               <td>Qwen4-35B-A3B (IQ3 / Q4)</td>
-              <td>40 到 70 字/秒</td>
-              <td class="status-ok">甜点稳跑，需控上下文防死循环</td>
+              <td>40–70 字/秒</td>
+              <td class="status-ok">甜点稳跑，需防思考死循环</td>
               <td>多模态理解、代码开发与部门内网服务</td>
             </tr>
             <tr data-platform="mac" data-preset="mac-32" data-ram="32">
-              <td><strong>32G 统一内存 Mac（M1 到 M4）</strong></td>
+              <td><strong>32G 统一内存 Mac（M1–M4）</strong></td>
               <td>Qwen4-35B-A3B (Q4_K_M)</td>
-              <td>35 到 55 字/秒</td>
+              <td>35–55 字/秒</td>
               <td class="status-ok">均衡最丝滑，静音省电</td>
               <td>全能本地主力，代码与长文档两不误</td>
             </tr>
@@ -229,33 +232,36 @@
     </section>
 
     <section class="section" id="offline-demo">
-      <h2>测完硬件之后，两条实在落地路径</h2>
-      <p class="section-desc">如果你跑本地 AI 是为了查公司合同、制度或整理供应商报价单，决定好不好用的核心是「原件切片检索与出处溯源」，不一定要花两万买顶配显卡。</p>
+      <div class="section-head">
+        <h2>测完硬件之后，两条实在落地路径</h2>
+        <p class="section-desc">如果目标是让公司合同、制度或供应商报价单不出内网也能查得准，核心靠的是原件切片检索与出处溯源，不必盲目花两万追顶配显卡。</p>
+      </div>
       <div class="proof-grid">
         <figure class="demo-figure">
           <img src="./assets/localrag_demo.png" alt="LocalRAG Windows 免 Docker 离线查文档实机界面，左下角运行 qwen2.5:3b 并列出参考来源块与相似度" />
-          <figcaption>实机演示：Windows 免 Docker 离线知识库（LocalRAG），左下角实跑 qwen2.5:3b，全程断网问答并强制标出参考来源块与相似度。</figcaption>
+          <figcaption>实机演示：Windows 免 Docker 离线知识库（LocalRAG），左下角实跑 qwen2.5:3b，全程断网问答并强制列出参考来源块与相似度。</figcaption>
         </figure>
 
         <div class="track-column">
           <div class="track-block">
             <h3>路径一：自己动手免费部署</h3>
-            <p>喜欢自己折腾环境的同学，直接按上方体检报告里的模型档位和量化参数操作就行，记住两条避坑原则：</p>
+            <p>喜欢自己搭环境的同学，直接按上方体检台给的模型档位和量化参数操作即可：</p>
             <ul>
-              <li>Windows 办公电脑尽量避开 Docker Desktop 与 WSL2，免得 C 盘瞬间爆掉 40GB。</li>
-              <li>查公司文档别把整份 PDF 丢进聊天框，先切片检索最相关的 3 段原文再让小模型照原文答。</li>
+              <li>Windows 办公电脑尽量避开 Docker Desktop 与 WSL2，免得 C 盘瞬间吃掉 40GB。</li>
+              <li>查公司文档先切片检索最相关的 3 段原文，再让小模型照原文作答并挂出处。</li>
             </ul>
           </div>
 
           <div class="track-block">
-            <h3>路径二：小团队省心实测与私有化交付</h3>
-            <p>如果是行政、财务、采购、法务或外贸团队，不想在显卡驱动、量化报错和表格切片上耗两三天，我这边提供现成的 Windows 免 Docker 离线工具与交付服务：</p>
+            <h3>路径二：小团队脱敏实测与私有化交付</h3>
+            <p>如果是行政、财务、采购、法务或外贸团队，不想在驱动、量化和表格切片上耗两天，可直接用现成的 Windows 免 Docker 离线套件：</p>
             <ul>
-              <li><strong>免费复核配置</strong>：把上方复制好的体检报告发到微信公众号「码人百晓生」后台「发消息」，看到都会抽空帮你复核一遍。</li>
-              <li><strong>低门槛真实样本验证</strong>：先拿你手头 5 份脱敏合同或报价单，1 天内远程跑通看真实检索准确率与速度，满意后再谈整套局域网私有化买断交付。</li>
+              <li><strong>免费复核选型</strong>：把上方复制好的体检报告发到微信公众号「码人百晓生」后台「发消息」，看到都会抽空帮你复核一遍。</li>
+              <li><strong>先看真效果再决定</strong>：拿 5 份脱敏合同或报价单远程跑通离线查原件或报价单入表，满意后再谈整套局域网买断部署。</li>
             </ul>
-            <div class="price-highlight">
-              <strong>299 元脱敏样本实测：</strong>5 份脱敏文档 1 天跑通离线查原件或报价单入表，全程数据不出本机，不满意不进入后续部署。
+            <div class="offer-plate">
+              <div class="offer-price">¥299 · 5 份脱敏文档 1 天实测</div>
+              <p>全程断网数据不出本机，亲眼看到检索准确率与出字速度再决定后续私有化交付。</p>
             </div>
           </div>
         </div>
@@ -263,8 +269,8 @@
     </section>
 
     <footer class="site-footer">
-      <span>LocalDeploy Web · 由「码人百晓生」实测维护，纯前端本地计算，不上传任何电脑信息。</span>
-      <span>公众号：码人百晓生</span>
+      <span>LocalDeploy · 由「码人百晓生」实测维护，纯前端本地运算，不上传任何电脑数据。</span>
+      <span>微信公众号：码人百晓生</span>
     </footer>
   </main>
 
