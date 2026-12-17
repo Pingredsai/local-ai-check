@@ -163,10 +163,12 @@
         diskNeed = '约 5.5 GB';
         usedMem = 6.2;
         availMem = 8;
-        qwen4Text = '劝退。哪怕系统内存有 32G，把 35B 专家层卸载到内存也会掉到 2–4 字/秒，首字等待极慢。';
+        qwen4Text = ram >= 32
+          ? '传统 Ollama/llama.cpp 卸载仅 2–4 字/秒；若改用 Strata（或 50 系用 Basalt）做 MoE 分层卸载，配 32G 内存可跑 Compact 档（约 2.13bit），但长文档和代码易掉智复读，稳干活仍首选 8B。'
+          : '常规部署劝退（仅 2–4 字/秒）；16G 内存也不够 Strata/Basalt 稳定卸载 35B，建议老实锁定 Qwen3-8B。';
       } else if (v === 12) {
-        level = usecase === 'qwen4' ? 'danger' : 'ok';
-        stateText = usecase === 'qwen4' ? '显存仍不足 · 建议跑 14B' : '充裕主力 · 可跑高精度 8B / 14B';
+        level = usecase === 'qwen4' ? (ram >= 32 ? 'warn' : 'danger') : 'ok';
+        stateText = usecase === 'qwen4' ? (ram >= 32 ? '仅推荐换 Strata 卸载尝鲜' : '显存内存双不足 · 跑 14B') : '充裕主力 · 可跑高精度 8B / 14B';
         title = '12G 显存稳跑 Qwen3-14B Q4 或 8B Q6';
         summary = '12G 显存跑 8B Q6 毫无压力，也能锁 4K–8K 上下文跑 Qwen3-14B Q4，核对复杂合同条款更稳。';
         model = 'Qwen3-14B (Q4) / 8B (Q6)';
@@ -175,13 +177,15 @@
         diskNeed = '约 9.2 GB';
         usedMem = 9.8;
         availMem = 12;
-        qwen4Text = '依然装不下。IQ3 量化包至少需要 18GB 起步，12G 卡强加载会反复卸载导致严重卡顿。';
+        qwen4Text = ram >= 32
+          ? '传统 Ollama 装不下；但 12G+32G/64G 内存换 Strata 卸载是尝鲜甜区（Compact 60–100+ 字/秒，Balanced 30–45 字/秒）。注意长上下文易车轱辘话，干严谨活优先 Balanced 或 14B。'
+          : '传统部署装不下，16G 内存也撑不起 Strata 稳定卸载，建议跑 Qwen3-14B Q4 或升级到 32G+ 内存。';
       } else if (v === 16) {
         level = usecase === 'qwen4' ? 'warn' : 'ok';
-        stateText = usecase === 'qwen4' ? '勉强卸载 · 长文档偏慢' : '性价比天花板 · 长合同主力';
+        stateText = usecase === 'qwen4' ? '换 Strata/Basalt 可流畅跑' : '性价比天花板 · 长合同主力';
         title = '16G 独显主力稳跑 14B–27B Q4';
         summary = usecase === 'qwen4'
-          ? '16G 显存加 32G 内存虽能勉强跑起 IQ3 混合卸载，但长文档首字等待偏慢；日常干活更推荐 14B 到 27B Q4。'
+          ? '16G 显存用传统 Ollama 卸载 35B 偏慢，但换 Strata（5060Ti/5070Ti 可用 Basalt）配 32G+ 内存速度能拉到 50–100+ 字/秒；严谨查合同仍推荐 14B–27B Q4。'
           : '16G 显存能稳吃 14B 到 27B 级模型，非常适合小团队做长合同多条款对比与批量单据结构化清洗。';
         model = 'Qwen3-14B (Q6) / 27B (Q4)';
         speedNum = '28–50';
@@ -190,7 +194,7 @@
         usedMem = 13.2;
         availMem = 16;
         qwen4Text = ram >= 32
-          ? '可勉强尝鲜 IQ3 + 卸载至 32G 内存，短问答可用，但长文本首字预填充慢，不建议当高频生产主力。'
+          ? '传统部署偏慢；换 Strata（50 系显卡优先 Basalt NVFP4）配 32G+ 内存可流畅跑 Balanced 档，务必加重复惩罚防长文本死循环。'
           : '显存与系统内存双重吃紧，不建议强跑 Qwen4-35B-A3B，退回 14B Q4 体验好得多。';
       } else if (v === 24) {
         level = 'ok';

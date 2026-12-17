@@ -195,21 +195,21 @@
               <td><strong>8G 独显（4060 / 3060）</strong></td>
               <td>Qwen3-8B / DS-R1-8B (Q4)</td>
               <td>28–42 字/秒</td>
-              <td class="status-no">爆显存卸载，仅 2–3 字/秒</td>
+              <td class="status-no">常规仅 2–4 字/秒；配 32G 需换 Strata</td>
               <td>上下文锁 8K，个人与小团队查文档主力</td>
             </tr>
             <tr data-platform="win-gpu" data-preset="vram-12" data-ram="32">
               <td><strong>12G 独显（3060 / 4070）</strong></td>
               <td>Qwen3-8B Q6 / 14B Q4</td>
               <td>26–45 字/秒</td>
-              <td class="status-no">显存不足，首字极慢</td>
+              <td class="status-warn">常规装不下；换 Strata 卸载 30–100+ 字/秒</td>
               <td>复杂条款核对、写脚本与表格整理</td>
             </tr>
             <tr data-platform="win-gpu" data-preset="vram-16" data-ram="32">
               <td><strong>16G 独显（4060Ti / 5070Ti）</strong></td>
               <td>Qwen3-14B / 27B Q4</td>
               <td>28–50 字/秒</td>
-              <td class="status-warn">勉强卸载可跑，长文档偏慢</td>
+              <td class="status-warn">换 Strata / 50系 Basalt 可流畅跑 Balanced</td>
               <td>长合同多条款对比、批量单据清洗</td>
             </tr>
             <tr data-platform="win-gpu" data-preset="vram-24" data-ram="32">
